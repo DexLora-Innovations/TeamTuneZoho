@@ -1,0 +1,17 @@
+# Local environments
+.venv/
+venv/
+__pycache__/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.env*.local
+
+# Generated files and tooling
+*.py[cod]
+*.log
+node_modules/
+.vscode/
+.vercel/

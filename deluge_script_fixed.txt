@@ -1,0 +1,103 @@
+// ============================================
+// ZOHO CLIQ BOT - FIXED MESSAGE HANDLER
+// Ensures all fields are sent correctly
+// ============================================
+
+// Extract message text
+text = "";
+if(message != null)
+{
+    if(message.containsKey("text"))
+    {
+        text = message.get("text");
+    }
+    else
+    {
+        text_str = message.toString();
+        if(text_str != null && text_str != "" && text_str != "{}")
+        {
+            text = text_str;
+        }
+    }
+}
+
+// Extract sender
+sender_name = "";
+sender_id = "";
+
+if(user != null)
+{
+    if(user.containsKey("first_name"))
+    {
+        sender_name = user.get("first_name");
+    }
+    else if(user.containsKey("name"))
+    {
+        sender_name = user.get("name");
+    }
+    else if(user.containsKey("display_name"))
+    {
+        sender_name = user.get("display_name");
+    }
+    
+    if(user.containsKey("id"))
+    {
+        sender_id = user.get("id").toString();
+    }
+}
+
+// Extract channel
+chatid = "";
+if(chat != null && chat.containsKey("id"))
+{
+    chatid = chat.get("id").toString();
+}
+
+// CRITICAL: Build payload with ALL fields as strings/values
+// Zoho's invokeurl may not serialize nested Maps correctly
+body_map = Map();
+
+// Always include these fields
+body_map.put("event_type", "message");
+body_map.put("text", text);
+
+// Build message as JSON string (Zoho handles this better)
+msg_text = text;
+body_map.put("message", msg_text);
+
+// Build sender as separate fields (more reliable than nested Map)
+body_map.put("sender_name", sender_name);
+body_map.put("sender_id", sender_id);
+
+// Channel
+body_map.put("channel", chatid);
+
+// Call backend
+response_text = "";
+
+try
+{
+    api_response = invokeurl
+    [
+        url: "https://teamtunezoho.onrender.com/cliq/webhook"
+        type: POST
+        body: body_map
+    ];
+    
+    if(api_response != null && api_response.containsKey("text"))
+    {
+        response_text = api_response.get("text");
+    }
+    else
+    {
+        response_text = "No response from backend.";
+    }
+}
+catch(e)
+{
+    response_text = "Backend error: " + e.toString();
+}
+
+return {"text": response_text};
+
+

@@ -1,0 +1,120 @@
+// ============================================
+// ZOHO CLIQ WEBHOOK HANDLER - DELUGE SCRIPT
+// Clean version - no undefined variables
+// ============================================
+
+// Extract message text - try multiple ways
+text = "";
+
+// Method 1: message.text (most common)
+if(message != null)
+{
+    if(message.containsKey("text"))
+    {
+        text = message.get("text");
+    }
+    // Method 2: message.content
+    else if(message.containsKey("content"))
+    {
+        text = message.get("content");
+    }
+    // Method 3: message.message
+    else if(message.containsKey("message"))
+    {
+        text = message.get("message");
+    }
+    // Method 4: message itself as string
+    else
+    {
+        text_str = message.toString();
+        if(text_str != null && text_str != "" && text_str != "{}")
+        {
+            text = text_str;
+        }
+    }
+}
+
+// Extract sender information
+sender_name = "";
+sender_id = "";
+if(user != null)
+{
+    if(user.containsKey("name"))
+    {
+        sender_name = user.get("name");
+    }
+    if(user.containsKey("id"))
+    {
+        sender_id = user.get("id").toString();
+    }
+}
+
+// Extract channel/chat ID
+chatid = "";
+if(chat != null && chat.containsKey("id"))
+{
+    chatid = chat.get("id").toString();
+}
+
+// Build payload matching backend expectations
+body_map = Map();
+body_map.put("event_type", "message");
+
+// Message object
+msg_map = Map();
+msg_map.put("text", text);
+body_map.put("message", msg_map);
+
+// Also include text at root level as fallback
+body_map.put("text", text);
+
+// Sender object
+sender_map = Map();
+sender_map.put("name", sender_name);
+sender_map.put("id", sender_id);
+body_map.put("sender", sender_map);
+
+// Channel ID
+body_map.put("channel", chatid);
+
+// SEND TO BACKEND
+response_text = "";
+try
+{
+    response = invokeurl
+    [
+        url: "https://teamtunezoho.onrender.com/cliq/webhook"
+        type: POST
+        body: body_map
+    ];
+    
+    // Extract response text from backend
+    if(response != null)
+    {
+        if(response.containsKey("text"))
+        {
+            response_text = response.get("text");
+        }
+        else if(response.containsKey("response"))
+        {
+            response_text = response.get("response");
+        }
+        else
+        {
+            response_text = "Backend responded but no text field found";
+        }
+    }
+    else
+    {
+        response_text = "No response from backend";
+    }
+}
+catch(e)
+{
+    // Error handling
+    response_text = "Error connecting to backend: " + e;
+}
+
+// Return the response to user
+return {"text": response_text};
+

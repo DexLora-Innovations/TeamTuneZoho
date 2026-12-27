@@ -1,0 +1,77 @@
+================================================================================
+🚨 URGENT: VERCEL ENVIRONMENT VARIABLE FIX
+================================================================================
+
+CRITICAL ISSUE: Code expects MONGO_URI but variable is named MONGO_URL
+
+================================================================================
+QUICK FIX STEPS (5 minutes)
+================================================================================
+
+STEP 1: Go to Vercel Dashboard
+   → https://vercel.com/dashboard
+   → Select your project
+   → Settings → Environment Variables
+
+STEP 2: Fix MONGO_URL → MONGO_URI
+   → Find "MONGO_URL" variable
+   → Click Edit
+   → Change name to "MONGO_URI"
+   → Keep the same MongoDB connection string value
+   → Select: Production, Preview, Development
+   → Save
+
+STEP 3: Add GEMINI_API_KEY
+   → Click "Add New"
+   → Name: GEMINI_API_KEY
+   → Value: Your Google Gemini API key
+   → Get from: https://makersuite.google.com/app/apikey
+   → Select: Production, Preview, Development
+   → Save
+
+STEP 4: Add CLIQ_INCOMING_URL
+   → Click "Add New"
+   → Name: CLIQ_INCOMING_URL
+   → Value: Your Zoho Cliq webhook URL
+   → Format: https://cliq.zoho.com/incomingwebhook/xxxxx/xxxxx
+   → Select: Production, Preview, Development
+   → Save
+
+STEP 5: Verify
+   → You should have exactly 3 variables:
+     ✅ MONGO_URI
+     ✅ GEMINI_API_KEY
+     ✅ CLIQ_INCOMING_URL
+   → Delete MONGO_URL if it still exists
+
+STEP 6: Redeploy
+   → Vercel will auto-redeploy OR
+   → Go to Deployments → Redeploy
+
+================================================================================
+REQUIRED VARIABLES CHECKLIST
+================================================================================
+
+[ ] MONGO_URI (NOT MONGO_URL) - MongoDB connection string
+[ ] GEMINI_API_KEY - Google Gemini API key
+[ ] CLIQ_INCOMING_URL - Zoho Cliq webhook URL
+
+All 3 must be set for:
+[ ] Production environment
+[ ] Preview environment
+[ ] Development environment
+
+================================================================================
+VERIFICATION
+================================================================================
+
+After redeploy, test:
+→ https://your-app.vercel.app/health
+→ Should return: {"health": "ok"}
+
+Check logs for:
+→ ✅ "MongoDB connected (lazy init)"
+→ ❌ Should NOT see "MONGO_URI not found"
+
+================================================================================
+

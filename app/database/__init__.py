@@ -1,0 +1,8 @@
+"""
+Database integration for WorkforceAIGhost
+"""
+
+
+
+
+

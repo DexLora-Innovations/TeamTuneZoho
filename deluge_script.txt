@@ -1,0 +1,121 @@
+// ============================================
+// ZOHO CLIQ WEBHOOK HANDLER - DELUGE SCRIPT
+// Updated to match FastAPI backend structure
+// ============================================
+
+// Extract message text - try multiple ways
+text = "";
+if(message != null)
+{
+    // Try message.text
+    if(message.containsKey("text"))
+    {
+        text = message.get("text");
+    }
+    // Try message.content
+    else if(message.containsKey("content"))
+    {
+        text = message.get("content");
+    }
+    // Try message.message
+    else if(message.containsKey("message"))
+    {
+        text = message.get("message");
+    }
+    // If message itself is a string
+    else if(message.toString() != null && message.toString() != "")
+    {
+        text = message.toString();
+    }
+}
+
+// Extract sender information
+sender_name = "";
+sender_id = "";
+if(user != null)
+{
+    if(user.containsKey("name"))
+    {
+        sender_name = user.get("name");
+    }
+    if(user.containsKey("id"))
+    {
+        sender_id = user.get("id").toString();
+    }
+}
+
+// Extract channel/chat ID
+chatid = "";
+if(chat != null && chat.containsKey("id"))
+{
+    chatid = chat.get("id").toString();
+}
+
+// Ensure we have some text (even if empty, send it for debugging)
+if(text == null)
+{
+    text = "";
+}
+
+// Build payload matching backend expectations
+body_map = Map();
+body_map.put("event_type", "message");
+
+// Message object - always include text field
+msg_map = Map();
+msg_map.put("text", text);
+body_map.put("message", msg_map);
+
+// Also include text at root level as fallback
+body_map.put("text", text);
+
+// Sender object
+sender_map = Map();
+sender_map.put("name", sender_name);
+sender_map.put("id", sender_id);
+body_map.put("sender", sender_map);
+
+// Channel ID
+body_map.put("channel", chatid);
+
+// SEND TO BACKEND
+response_text = "";
+try
+{
+    response = invokeurl
+    [
+        url: "https://teamtunezoho.onrender.com/cliq/webhook"
+        type: POST
+        body: body_map
+    ];
+    
+    // Extract response text from backend
+    if(response != null)
+    {
+        if(response.containsKey("text"))
+        {
+            response_text = response.get("text");
+        }
+        else if(response.containsKey("response"))
+        {
+            response_text = response.get("response");
+        }
+        else
+        {
+            response_text = "Backend responded but no text field found";
+        }
+    }
+    else
+    {
+        response_text = "No response from backend";
+    }
+}
+catch(e)
+{
+    // Error handling
+    response_text = "Error connecting to backend: " + e;
+}
+
+// Return the response to user
+return {"text": response_text};
+

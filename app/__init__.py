@@ -1,0 +1,4 @@
+"""
+WorkforceAIGhost FastAPI Application
+"""
+

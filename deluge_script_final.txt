@@ -1,0 +1,125 @@
+// ============================================
+// ZOHO CLIQ BOT - MESSAGE HANDLER (FINAL)
+// Valid Deluge syntax only
+// ============================================
+
+// Extract message text
+text = "";
+if(message != null)
+{
+    if(message.containsKey("text"))
+    {
+        text = message.get("text");
+    }
+    else
+    {
+        // If message is a string, use it directly
+        text_str = message.toString();
+        if(text_str != null && text_str != "" && text_str != "{}")
+        {
+            text = text_str;
+        }
+    }
+}
+
+// Extract sender information
+sender_name = "";
+sender_id = "";
+
+if(user != null)
+{
+    // Check if user is a Map/object (has keys)
+    if(user.containsKey("first_name"))
+    {
+        sender_name = user.get("first_name");
+    }
+    else if(user.containsKey("name"))
+    {
+        sender_name = user.get("name");
+    }
+    else if(user.containsKey("display_name"))
+    {
+        sender_name = user.get("display_name");
+    }
+    
+    // Extract user ID
+    if(user.containsKey("id"))
+    {
+        sender_id = user.get("id").toString();
+    }
+    else if(user.containsKey("user_id"))
+    {
+        sender_id = user.get("user_id").toString();
+    }
+}
+
+// Extract channel/chat ID
+chatid = "";
+if(chat != null)
+{
+    if(chat.containsKey("id"))
+    {
+        chatid = chat.get("id").toString();
+    }
+}
+
+// Build payload matching backend expectations
+body_map = Map();
+
+// Event type
+body_map.put("event_type", "message");
+
+// Text field (direct)
+body_map.put("text", text);
+
+// Message object with text
+msg_map = Map();
+msg_map.put("text", text);
+body_map.put("message", msg_map);
+
+// Sender object
+sender_map = Map();
+sender_map.put("name", sender_name);
+sender_map.put("id", sender_id);
+body_map.put("sender", sender_map);
+
+// Channel ID
+body_map.put("channel", chatid);
+
+// Call backend
+response_text = "";
+
+try
+{
+    api_response = invokeurl
+    [
+        url: "https://teamtunezoho.onrender.com/cliq/webhook"
+        type: POST
+        body: body_map
+    ];
+    
+    // Extract response text
+    if(api_response != null)
+    {
+        if(api_response.containsKey("text"))
+        {
+            response_text = api_response.get("text");
+        }
+        else
+        {
+            response_text = "Backend responded but no text field found.";
+        }
+    }
+    else
+    {
+        response_text = "No response from backend.";
+    }
+}
+catch(e)
+{
+    response_text = "Backend error: " + e.toString();
+}
+
+// Return response to user
+return {"text": response_text};
+
